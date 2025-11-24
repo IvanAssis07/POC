@@ -1,0 +1,22 @@
+# Testing Framework
+pytest>=8.0.0
+pytest-cov>=4.1.0
+pytest-xdist>=3.5.0
+
+# Mutation Testing
+mutmut>=2.4.0
+
+# Code Quality
+radon>=6.0.0
+pylint>=3.0.0
+prospector>=1.10.0
+
+# Formatting
+black>=23.0.0
+isort>=5.12.0
+
+# Type Checking
+mypy>=1.8.0
+
+# Data Analysis (for metrics)
+pandas>=2.0.0
