@@ -1,4 +1,4 @@
-from typing import List, Optional
+from typing import List, Optional, Dict
 from .coin import Coin
 from .product import Product
 
@@ -7,11 +7,16 @@ class VendingMachine:
     Vending Machine that accepts coins and manages product selection.
     """
 
-    def __init__(self):
+    def __init__(self, inventory: Dict[Product, int] = None):
         self._current_amount = 0.0
         self._coin_return: List[Coin] = []
         self._display_message: Optional[str] = None
         self._dispensed_product: Optional[Product] = None
+        # Default inventory: 5 of each if not specified
+        if inventory is None:
+            self._inventory = {p: 5 for p in Product}
+        else:
+            self._inventory = inventory
 
     @property
     def current_amount(self) -> float:
@@ -29,10 +34,15 @@ class VendingMachine:
         return self._dispensed_product
 
     @property
+    def inventory(self) -> Dict[Product, int]:
+        """Returns the current inventory status."""
+        return self._inventory
+
+    @property
     def display(self) -> str:
         """
         Returns the current message on the display.
-        Handles temporary messages (THANK YOU, PRICE) which are cleared after reading.
+        Handles temporary messages (THANK YOU, PRICE, SOLD OUT) which are cleared after reading.
         """
         if self._display_message:
             message = self._display_message
@@ -57,11 +67,18 @@ class VendingMachine:
     def select_product(self, product: Product) -> None:
         """
         Attempts to purchase a selected product.
+        Checks inventory first.
+        If sold out: Shows SOLD OUT.
         If sufficient funds: Dispenses product, returns change, shows THANK YOU, resets amount.
         If insufficient funds: Shows PRICE <value>.
         """
+        if self._inventory.get(product, 0) == 0:
+            self._display_message = "SOLD OUT"
+            return
+
         if self._current_amount >= product.value:
             self._dispensed_product = product
+            self._inventory[product] -= 1  # Decrement stock
             
             change_amount = self._current_amount - product.value
             if change_amount > 0:
