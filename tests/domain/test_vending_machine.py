@@ -125,3 +125,35 @@ class TestVendingMachineAcceptCoins:
         assert len(vending_machine.coin_return) == 2
         assert Coin.DIME in vending_machine.coin_return
         assert Coin.NICKEL in vending_machine.coin_return
+
+    def test_return_coins(self, vending_machine):
+        """Test returning coins before purchase."""
+        vending_machine.insert_coin(Coin.QUARTER)
+        vending_machine.insert_coin(Coin.DIME)
+        
+        vending_machine.return_coins()
+        
+        assert vending_machine.current_amount == 0.0
+        assert vending_machine.display == "INSERT COIN"
+        assert len(vending_machine.coin_return) == 2
+        assert Coin.QUARTER in vending_machine.coin_return
+        assert Coin.DIME in vending_machine.coin_return
+
+    def test_return_coins_empty(self, vending_machine):
+        """Test returning coins when no money inserted."""
+        vending_machine.return_coins()
+        
+        assert vending_machine.current_amount == 0.0
+        assert vending_machine.coin_return == []
+
+    def test_return_coins_with_rejected_coins(self, vending_machine):
+        """Test returning coins when return bin already has rejected coins."""
+        vending_machine.insert_coin(Coin.PENNY) # Goes to return immediately
+        vending_machine.insert_coin(Coin.QUARTER) # Goes to amount
+        
+        vending_machine.return_coins()
+        
+        assert vending_machine.current_amount == 0.0
+        assert len(vending_machine.coin_return) == 2
+        assert Coin.PENNY in vending_machine.coin_return
+        assert Coin.QUARTER in vending_machine.coin_return
