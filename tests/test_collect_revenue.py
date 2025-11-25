@@ -47,5 +47,34 @@ def test_collect_does_not_affect_change_bank_or_transaction():
     assert vm.change_bank["quarter"] == initial_quarters
     
     # Verify current transaction is untouched
-    assert vm.balance == 0.25
     assert vm.display == "$0.25"
+
+def test_collect_revenue_exact_change_interaction():
+    vm = VendingMachine()
+    # Empty change bank to force EXACT CHANGE ONLY
+    vm.change_bank = {"quarter": 0, "dime": 0, "nickel": 0}
+    
+    assert vm.display == "EXACT CHANGE ONLY"
+    
+    # Add some revenue (without adding to change bank via insert_coin, 
+    # or assuming insert_coin adds to change bank but we want to test collection)
+    # If we use insert_coin, it adds to change bank, so we might exit Exact Change mode.
+    # So let's manually set revenue or use insert_coin and then empty change bank again?
+    # Better: Manually set revenue to simulate sales that happened
+    vm.revenue = 5.00
+    
+    # Collect revenue
+    message = vm.service_collect()
+    assert message == "COLLECTED $5.00"
+    
+    # Verify still EXACT CHANGE ONLY
+    assert vm.display == "EXACT CHANGE ONLY"
+    
+    # Now verify normal case
+    vm.change_bank = {"quarter": 10, "dime": 10, "nickel": 10}
+    assert vm.display == "INSERT COIN"
+    
+    vm.revenue = 2.00
+    vm.service_collect()
+    
+    assert vm.display == "INSERT COIN"

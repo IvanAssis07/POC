@@ -20,6 +20,12 @@ class VendingMachine:
             "dime": 10,
             "nickel": 10
         }
+        # Initialize prices from Product enum
+        self.prices = {
+            "cola": Product.COLA.value,
+            "chips": Product.CHIPS.value,
+            "candy": Product.CANDY.value
+        }
 
     def get_inventory(self, product_name: str) -> int:
         """Get current inventory for a product."""
@@ -49,19 +55,21 @@ class VendingMachine:
     def select_product(self, product_name: str):
         try:
             product = Product[product_name.upper()]
+            price = self.prices.get(product_name.lower(), product.value)
+            
             # Check inventory first
             if self.get_inventory(product_name) == 0:
                 self._display_message = "SOLD OUT"
                 return
             # Calculate potential change
-            if self.balance >= product.value:
-                change_amount = self.balance - product.value
+            if self.balance >= price:
+                change_amount = self.balance - price
                 # If change is needed but cannot be made, show EXACT CHANGE ONLY
                 if change_amount > 0 and not self.can_make_change():
                     self._display_message = "EXACT CHANGE ONLY"
                     return
                 # Proceed with sale
-                self.revenue += product.value
+                self.revenue += price
                 self.balance = 0.0
                 self._display_message = "THANK YOU"
                 # Decrement inventory
@@ -70,7 +78,7 @@ class VendingMachine:
                 if change_amount > 0:
                     self._make_change(change_amount)
             else:
-                self._display_message = f"PRICE ${product.value:.2f}"
+                self._display_message = f"PRICE ${price:.2f}"
         except KeyError:
             pass
 
@@ -98,6 +106,17 @@ class VendingMachine:
                 self.inventory[key] += 5
                 return f"RESTOCKED {product.name}"
             return "INVALID PRODUCT"
+        except KeyError:
+            return "INVALID PRODUCT"
+
+    def service_price(self, product_name: str, new_price: float) -> str:
+        try:
+            product = Product[product_name.upper()]
+            if new_price <= 0:
+                return "INVALID PRICE"
+            
+            self.prices[product_name.lower()] = new_price
+            return f"PRICE UPDATED: {product.name} ${new_price:.2f}"
         except KeyError:
             return "INVALID PRODUCT"
 
