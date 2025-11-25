@@ -7,6 +7,17 @@ class VendingMachine:
         self.balance = 0.0
         self.coin_return = []
         self._display_message: Optional[str] = None
+        # Initialize inventory with default stock (5 units each)
+        self.inventory = {
+            "cola": 5,
+            "chips": 5,
+            "candy": 5
+        }
+
+    def get_inventory(self, product_name: str) -> int:
+        """Get current inventory for a product."""
+        return self.inventory.get(product_name.lower(), 0)
+
 
     def insert_coin(self, coin_name: str):
         try:
@@ -19,10 +30,19 @@ class VendingMachine:
     def select_product(self, product_name: str):
         try:
             product = Product[product_name.upper()]
+            
+            # Check if product is in stock
+            if self.get_inventory(product_name) == 0:
+                self._display_message = "SOLD OUT"
+                return
+            
             if self.balance >= product.value:
                 change_amount = self.balance - product.value
                 self.balance = 0.0
                 self._display_message = "THANK YOU"
+                
+                # Decrement inventory
+                self.inventory[product_name.lower()] -= 1
                 
                 # Return change if any
                 if change_amount > 0:
@@ -31,6 +51,7 @@ class VendingMachine:
                 self._display_message = f"PRICE ${product.value:.2f}"
         except KeyError:
             pass
+
 
     def _make_change(self, amount: float):
         """Return change using greedy algorithm (fewest coins)."""
