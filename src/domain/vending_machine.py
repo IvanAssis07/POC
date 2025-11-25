@@ -98,6 +98,17 @@ class VendingMachine:
                 cents -= coin_cents
         # If any cents remain (should not happen with given denominations), ignore for now
 
+    def service_restock(self, product_name: str) -> str:
+        try:
+            product = Product[product_name.upper()]
+            key = product_name.lower()
+            if key in self.inventory:
+                self.inventory[key] += 5
+                return f"RESTOCKED {product.name}"
+            return "INVALID PRODUCT"
+        except KeyError:
+            return "INVALID PRODUCT"
+
     def return_coins(self):
         """Return all inserted coins to the customer."""
         if self.balance > 0:
