@@ -133,3 +133,12 @@ class VendingMachine:
         # Just move inserted coins to return
         self._coin_return.extend(self._inserted_coins)
         self._inserted_coins = []
+
+    def restock_product(self, product: Product) -> None:
+        """
+        Increments the inventory of a specific product by 5 units.
+        Updates display to confirm restocking.
+        Does not affect current transaction balance.
+        """
+        self._inventory[product] += 5
+        self._display_message = f"RESTOCKED {product.name}"
