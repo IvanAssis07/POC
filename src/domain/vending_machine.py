@@ -25,6 +25,9 @@ class VendingMachine:
         else:
             self._bank = bank
             
+        # Initialize prices from Product enum defaults
+        self._prices = {p: p.value for p in Product}
+            
         self._revenue = 0.0
 
     @property
@@ -56,6 +59,11 @@ class VendingMachine:
     def revenue(self) -> float:
         """Returns the accumulated revenue."""
         return self._revenue
+        
+    @property
+    def prices(self) -> Dict[Product, float]:
+        """Returns the current product prices."""
+        return self._prices
 
     @property
     def display(self) -> str:
@@ -97,23 +105,25 @@ class VendingMachine:
             return
 
         amount = self.current_amount
-        if amount >= product.value:
+        price = self._prices[product]
+        
+        if amount >= price:
             self._dispensed_product = product
             self._inventory[product] -= 1
-            self._revenue += product.value # Track revenue
+            self._revenue += price # Track revenue
             
             # Move inserted coins to bank
             for coin in self._inserted_coins:
                 self._bank[coin] = self._bank.get(coin, 0) + 1
             self._inserted_coins = [] # Clear inserted
             
-            change_amount = amount - product.value
+            change_amount = amount - price
             if change_amount > 0:
                 self._return_change(change_amount)
             
             self._display_message = "THANK YOU"
         else:
-            self._display_message = f"PRICE ${product.value:.2f}"
+            self._display_message = f"PRICE ${price:.2f}"
 
     def _return_change(self, amount: float) -> None:
         """
@@ -158,3 +168,16 @@ class VendingMachine:
         self._revenue = 0.0
         self._display_message = f"COLLECTED ${collected:.2f}"
         return collected
+
+    def update_price(self, product: Product, new_price: float) -> None:
+        """
+        Updates the price of a product.
+        Validates that price is positive.
+        Updates display with confirmation.
+        """
+        if new_price <= 0:
+            self._display_message = "INVALID PRICE"
+            return
+            
+        self._prices[product] = new_price
+        self._display_message = f"PRICE UPDATED: {product.name} ${new_price:.2f}"
