@@ -312,3 +312,45 @@ class TestVendingMachineAcceptCoins:
         assert collected == 1.50
         assert vm.revenue == 0.0
         assert vm.display == "COLLECTED $1.50"
+
+    def test_update_price(self):
+        """Test updating a product price."""
+        vm = VendingMachine()
+        
+        vm.update_price(Product.COLA, 1.25)
+        
+        assert vm.prices[Product.COLA] == 1.25
+        assert vm.display == "PRICE UPDATED: COLA $1.25"
+
+    def test_update_price_affects_purchase(self):
+        """Test that purchase logic uses the new price."""
+        vm = VendingMachine()
+        vm.update_price(Product.COLA, 1.25)
+        
+        # Insert old price (1.00)
+        vm.insert_coin(Coin.QUARTER)
+        vm.insert_coin(Coin.QUARTER)
+        vm.insert_coin(Coin.QUARTER)
+        vm.insert_coin(Coin.QUARTER)
+        
+        vm.select_product(Product.COLA)
+        
+        assert vm.display == "PRICE $1.25"
+        assert vm.dispensed_product is None
+        
+        # Insert extra 0.25
+        vm.insert_coin(Coin.QUARTER)
+        vm.select_product(Product.COLA)
+        
+        assert vm.display == "THANK YOU"
+        assert vm.dispensed_product == Product.COLA
+
+    def test_update_price_invalid(self):
+        """Test that invalid prices are rejected."""
+        vm = VendingMachine()
+        original_price = vm.prices[Product.CHIPS]
+        
+        vm.update_price(Product.CHIPS, -0.50)
+        
+        assert vm.prices[Product.CHIPS] == original_price
+        assert vm.display == "INVALID PRICE"
