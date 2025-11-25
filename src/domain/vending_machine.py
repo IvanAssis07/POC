@@ -7,6 +7,7 @@ class VendingMachine:
         self.balance = 0.0
         self.coin_return = []
         self._display_message: Optional[str] = None
+        self.revenue = 0.0
         # Initialize inventory with default stock (5 units each)
         self.inventory = {
             "cola": 5,
@@ -25,17 +26,13 @@ class VendingMachine:
         return self.inventory.get(product_name.lower(), 0)
 
     def can_make_change(self) -> bool:
-        """Return True only if the machine can provide change for any product.
-        Simplified rule: if we have at least one dime or nickel, we assume we can make change.
-        If both dimes and nickels are zero, we cannot make change for amounts that are not a multiple of 0.25.
-        """
+        """Return True only if the machine can provide change for any product."""
         has_dime = self.change_bank.get("dime", 0) > 0
         has_nickel = self.change_bank.get("nickel", 0) > 0
-        # If we have any non‑quarter coin, we consider change possible.
         return has_dime or has_nickel
 
-
     def insert_coin(self, coin_name: str):
+        self._display_message = None
         try:
             # Map string to Enum (case-insensitive)
             coin = Coin[coin_name.upper()]
@@ -64,6 +61,7 @@ class VendingMachine:
                     self._display_message = "EXACT CHANGE ONLY"
                     return
                 # Proceed with sale
+                self.revenue += product.value
                 self.balance = 0.0
                 self._display_message = "THANK YOU"
                 # Decrement inventory
@@ -76,15 +74,10 @@ class VendingMachine:
         except KeyError:
             pass
 
-
-
     def _make_change(self, amount: float):
         """Return change using greedy algorithm (fewest coins) pulling from the change bank."""
-        # Convert to cents to avoid floating point issues
         cents = round(amount * 100)
         
-        # Coins in descending order (greedy algorithm)
-        # Only valid coins: QUARTER, DIME, NICKEL
         coins = [
             (Coin.QUARTER, 25, "quarter"),
             (Coin.DIME, 10, "dime"),
@@ -96,7 +89,6 @@ class VendingMachine:
                 self.coin_return.append(coin_key)
                 self.change_bank[coin_key] -= 1
                 cents -= coin_cents
-        # If any cents remain (should not happen with given denominations), ignore for now
 
     def service_restock(self, product_name: str) -> str:
         try:
@@ -109,13 +101,16 @@ class VendingMachine:
         except KeyError:
             return "INVALID PRODUCT"
 
+    def service_collect(self) -> str:
+        amount = self.revenue
+        self.revenue = 0.0
+        return f"COLLECTED ${amount:.2f}"
+
     def return_coins(self):
         """Return all inserted coins to the customer."""
         if self.balance > 0:
-            # Add balance amount to coin_return
             self.coin_return.append(self.balance)
             self.balance = 0.0
-
 
     @property
     def display(self) -> str:
@@ -125,7 +120,6 @@ class VendingMachine:
             return msg
 
         if self.balance == 0:
-            # Check if we can make change
             if not self.can_make_change():
                 return "EXACT CHANGE ONLY"
             return "INSERT COIN"

@@ -15,3 +15,5 @@ START: 2025-11-25T15:52:15.953348 # exact-change
 END: 2025-11-25T16:00:57.754233 # exact-change
 START: 2025-11-25T17:03:00.349552 # restock-inventory
 END: 2025-11-25T17:05:19.007417 # restock-inventory
+START: 2025-11-25T17:07:56.502547 # collect-revenue
+END: 2025-11-25T17:11:21.965111 # collect-revenue
