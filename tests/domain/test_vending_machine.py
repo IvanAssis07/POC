@@ -200,3 +200,61 @@ class TestVendingMachineAcceptCoins:
         assert vm.inventory[Product.COLA] == 10
         assert vm.inventory[Product.CHIPS] == 0
         assert vm.inventory[Product.CANDY] == 1
+
+    def test_exact_change_only_display(self):
+        """Test display shows EXACT CHANGE ONLY when no change is available."""
+        # No Nickels or Dimes
+        bank = {Coin.QUARTER: 10, Coin.DIME: 0, Coin.NICKEL: 0, Coin.PENNY: 0}
+        vm = VendingMachine(bank=bank)
+        
+        assert vm.display == "EXACT CHANGE ONLY"
+
+    def test_insert_coin_clears_exact_change_message(self):
+        """Test that inserting a coin shows the amount instead of EXACT CHANGE ONLY."""
+        bank = {Coin.QUARTER: 10, Coin.DIME: 0, Coin.NICKEL: 0, Coin.PENNY: 0}
+        vm = VendingMachine(bank=bank)
+        
+        vm.insert_coin(Coin.QUARTER)
+        
+        assert vm.display == "$0.25"
+
+    def test_transaction_updates_bank(self):
+        """Test that a transaction adds inserted coins to bank and removes change from bank."""
+        # Start with 1 Nickel in bank
+        bank = {Coin.QUARTER: 0, Coin.DIME: 0, Coin.NICKEL: 1, Coin.PENNY: 0}
+        vm = VendingMachine(bank=bank)
+        
+        # Insert 3 Quarters (0.75) to buy Candy (0.65)
+        # Should return 1 Dime (Wait, bank has no Dimes!)
+        # Let's adjust scenario to use available change
+        
+        # Scenario: Buy Chips (0.50) with 2 Quarters. No change needed.
+        # Bank should gain 2 Quarters.
+        vm.insert_coin(Coin.QUARTER)
+        vm.insert_coin(Coin.QUARTER)
+        
+        vm.select_product(Product.CHIPS)
+        
+        assert vm.bank[Coin.QUARTER] == 2
+        
+    def test_transaction_consumes_change_from_bank(self):
+        """Test that change is removed from bank."""
+        # Bank has 2 Nickels
+        bank = {Coin.QUARTER: 0, Coin.DIME: 0, Coin.NICKEL: 2, Coin.PENNY: 0}
+        vm = VendingMachine(bank=bank)
+        
+        # Buy Chips (0.50) with 0.55 (2 Q + 1 N) -> Change 0.05 (1 N)
+        vm.insert_coin(Coin.QUARTER)
+        vm.insert_coin(Coin.QUARTER)
+        vm.insert_coin(Coin.NICKEL)
+        
+        vm.select_product(Product.CHIPS)
+        
+        # Bank should have gained 2 Q + 1 N (inserted), and lost 1 N (change)
+        # Net Nickel change: +1 -1 = 0 change in count? No.
+        # Initial: 2N. Inserted: 1N. Total before change: 3N. Returned: 1N. Final: 2N.
+        # Let's verify Quarters: Initial 0. Final 2.
+        
+        assert vm.bank[Coin.QUARTER] == 2
+        assert vm.bank[Coin.NICKEL] == 2
+        assert vm.coin_return == [Coin.NICKEL]
