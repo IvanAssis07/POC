@@ -1,5 +1,6 @@
-from typing import List
+from typing import List, Optional
 from .coin import Coin
+from .product import Product
 
 class VendingMachine:
     """
@@ -9,6 +10,8 @@ class VendingMachine:
     def __init__(self):
         self._current_amount = 0.0
         self._coin_return: List[Coin] = []
+        self._display_message: Optional[str] = None
+        self._dispensed_product: Optional[Product] = None
 
     @property
     def current_amount(self) -> float:
@@ -21,12 +24,21 @@ class VendingMachine:
         return self._coin_return
 
     @property
+    def dispensed_product(self) -> Optional[Product]:
+        """Returns the product currently in the dispenser bin."""
+        return self._dispensed_product
+
+    @property
     def display(self) -> str:
         """
         Returns the current message on the display.
-        If no coins are inserted, displays 'INSERT COIN'.
-        Otherwise, displays the current amount formatted as currency.
+        Handles temporary messages (THANK YOU, PRICE) which are cleared after reading.
         """
+        if self._display_message:
+            message = self._display_message
+            self._display_message = None  # Clear message after reading (one-time view)
+            return message
+
         if self._current_amount == 0:
             return "INSERT COIN"
         return f"${self._current_amount:.2f}"
@@ -41,3 +53,16 @@ class VendingMachine:
             self._coin_return.append(coin)
         else:
             self._current_amount += coin.value
+
+    def select_product(self, product: Product) -> None:
+        """
+        Attempts to purchase a selected product.
+        If sufficient funds: Dispenses product, shows THANK YOU, resets amount.
+        If insufficient funds: Shows PRICE <value>.
+        """
+        if self._current_amount >= product.value:
+            self._dispensed_product = product
+            self._current_amount = 0.0
+            self._display_message = "THANK YOU"
+        else:
+            self._display_message = f"PRICE ${product.value:.2f}"
