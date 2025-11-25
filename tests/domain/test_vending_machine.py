@@ -1,6 +1,7 @@
 import pytest
 from src.domain.vending_machine import VendingMachine
 from src.domain.coin import Coin
+from src.domain.product import Product
 
 class TestVendingMachineAcceptCoins:
     
@@ -58,3 +59,36 @@ class TestVendingMachineAcceptCoins:
         assert vending_machine.current_amount == pytest.approx(0.15)
         assert vending_machine.coin_return == [Coin.PENNY]
         assert vending_machine.display == "$0.15"
+
+    def test_buy_product_with_exact_funds(self, vending_machine):
+        """Test buying a product with exact funds."""
+        # Chips cost 0.50
+        vending_machine.insert_coin(Coin.QUARTER)
+        vending_machine.insert_coin(Coin.QUARTER)
+        
+        vending_machine.select_product(Product.CHIPS)
+        
+        assert vending_machine.dispensed_product == Product.CHIPS
+        assert vending_machine.current_amount == 0.0
+        assert vending_machine.display == "THANK YOU"
+        assert vending_machine.display == "INSERT COIN"  # Should reset after reading
+
+    def test_buy_product_insufficient_funds(self, vending_machine):
+        """Test trying to buy product without enough money."""
+        # Cola costs 1.00
+        vending_machine.insert_coin(Coin.QUARTER)
+        
+        vending_machine.select_product(Product.COLA)
+        
+        assert vending_machine.dispensed_product is None
+        assert vending_machine.current_amount == 0.25
+        assert vending_machine.display == "PRICE $1.00"
+        assert vending_machine.display == "$0.25"  # Should return to current amount
+
+    def test_buy_product_without_money(self, vending_machine):
+        """Test trying to buy product with 0 money."""
+        vending_machine.select_product(Product.CANDY)
+        
+        assert vending_machine.dispensed_product is None
+        assert vending_machine.display == "PRICE $0.65"
+        assert vending_machine.display == "INSERT COIN"
