@@ -85,3 +85,12 @@ class VendingMachine:
             while cents >= coin_cents:
                 self._coin_return.append(coin)
                 cents -= coin_cents
+
+    def return_coins(self) -> None:
+        """
+        Returns the currently inserted amount to the coin return.
+        Resets the current amount to 0.
+        """
+        if self._current_amount > 0:
+            self._return_change(self._current_amount)
+            self._current_amount = 0.0
