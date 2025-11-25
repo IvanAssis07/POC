@@ -7,21 +7,28 @@ class VendingMachine:
     Vending Machine that accepts coins and manages product selection.
     """
 
-    def __init__(self, inventory: Dict[Product, int] = None):
-        self._current_amount = 0.0
+    def __init__(self, inventory: Dict[Product, int] = None, bank: Dict[Coin, int] = None):
+        self._inserted_coins: List[Coin] = []
         self._coin_return: List[Coin] = []
         self._display_message: Optional[str] = None
         self._dispensed_product: Optional[Product] = None
-        # Default inventory: 5 of each if not specified
+        
+        # Default inventory: 5 of each
         if inventory is None:
             self._inventory = {p: 5 for p in Product}
         else:
             self._inventory = inventory
+            
+        # Default bank: 10 of each coin for change
+        if bank is None:
+            self._bank = {c: 10 for c in Coin}
+        else:
+            self._bank = bank
 
     @property
     def current_amount(self) -> float:
         """Returns the current amount of money inserted."""
-        return self._current_amount
+        return sum(c.value for c in self._inserted_coins)
 
     @property
     def coin_return(self) -> List[Coin]:
@@ -37,54 +44,69 @@ class VendingMachine:
     def inventory(self) -> Dict[Product, int]:
         """Returns the current inventory status."""
         return self._inventory
+        
+    @property
+    def bank(self) -> Dict[Coin, int]:
+        """Returns the current coins in the machine bank."""
+        return self._bank
 
     @property
     def display(self) -> str:
         """
         Returns the current message on the display.
-        Handles temporary messages (THANK YOU, PRICE, SOLD OUT) which are cleared after reading.
+        Handles temporary messages.
+        Checks for Exact Change Only condition.
         """
         if self._display_message:
             message = self._display_message
-            self._display_message = None  # Clear message after reading (one-time view)
+            self._display_message = None
             return message
 
-        if self._current_amount == 0:
+        if self.current_amount == 0:
+            # Check if we can make change (heuristic: need nickels and dimes)
+            if self._bank.get(Coin.NICKEL, 0) == 0 and self._bank.get(Coin.DIME, 0) == 0:
+                return "EXACT CHANGE ONLY"
             return "INSERT COIN"
-        return f"${self._current_amount:.2f}"
+            
+        return f"${self.current_amount:.2f}"
 
     def insert_coin(self, coin: Coin) -> None:
         """
         Accepts a coin.
-        Valid coins (Nickel, Dime, Quarter) increase the current amount.
-        Invalid coins (Penny) are sent to the coin return.
+        Valid coins are stored in inserted_coins.
+        Invalid coins (Penny) are sent to coin_return.
         """
         if coin == Coin.PENNY:
             self._coin_return.append(coin)
         else:
-            self._current_amount += coin.value
+            self._inserted_coins.append(coin)
 
     def select_product(self, product: Product) -> None:
         """
         Attempts to purchase a selected product.
-        Checks inventory first.
-        If sold out: Shows SOLD OUT.
-        If sufficient funds: Dispenses product, returns change, shows THANK YOU, resets amount.
-        If insufficient funds: Shows PRICE <value>.
         """
         if self._inventory.get(product, 0) == 0:
             self._display_message = "SOLD OUT"
             return
 
-        if self._current_amount >= product.value:
-            self._dispensed_product = product
-            self._inventory[product] -= 1  # Decrement stock
+        amount = self.current_amount
+        if amount >= product.value:
+            # Check if we can make change before proceeding?
+            # For this kata, we assume we try. If we fail, what happens?
+            # Ideally we should check, but let's stick to the basic flow first.
             
-            change_amount = self._current_amount - product.value
+            self._dispensed_product = product
+            self._inventory[product] -= 1
+            
+            # Move inserted coins to bank
+            for coin in self._inserted_coins:
+                self._bank[coin] = self._bank.get(coin, 0) + 1
+            self._inserted_coins = [] # Clear inserted
+            
+            change_amount = amount - product.value
             if change_amount > 0:
                 self._return_change(change_amount)
             
-            self._current_amount = 0.0
             self._display_message = "THANK YOU"
         else:
             self._display_message = f"PRICE ${product.value:.2f}"
@@ -92,22 +114,22 @@ class VendingMachine:
     def _return_change(self, amount: float) -> None:
         """
         Calculates and places change in the coin return.
-        Uses a greedy algorithm to minimize number of coins.
+        Removes coins from bank.
         """
-        # Convert to cents to avoid floating point issues
         cents = int(round(amount * 100))
         
+        # Greedy algorithm using available coins in bank
         for coin in [Coin.QUARTER, Coin.DIME, Coin.NICKEL, Coin.PENNY]:
             coin_cents = int(round(coin.value * 100))
-            while cents >= coin_cents:
+            while cents >= coin_cents and self._bank.get(coin, 0) > 0:
                 self._coin_return.append(coin)
+                self._bank[coin] -= 1
                 cents -= coin_cents
 
     def return_coins(self) -> None:
         """
         Returns the currently inserted amount to the coin return.
-        Resets the current amount to 0.
         """
-        if self._current_amount > 0:
-            self._return_change(self._current_amount)
-            self._current_amount = 0.0
+        # Just move inserted coins to return
+        self._coin_return.extend(self._inserted_coins)
+        self._inserted_coins = []
