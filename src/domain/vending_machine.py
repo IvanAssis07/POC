@@ -57,12 +57,31 @@ class VendingMachine:
     def select_product(self, product: Product) -> None:
         """
         Attempts to purchase a selected product.
-        If sufficient funds: Dispenses product, shows THANK YOU, resets amount.
+        If sufficient funds: Dispenses product, returns change, shows THANK YOU, resets amount.
         If insufficient funds: Shows PRICE <value>.
         """
         if self._current_amount >= product.value:
             self._dispensed_product = product
+            
+            change_amount = self._current_amount - product.value
+            if change_amount > 0:
+                self._return_change(change_amount)
+            
             self._current_amount = 0.0
             self._display_message = "THANK YOU"
         else:
             self._display_message = f"PRICE ${product.value:.2f}"
+
+    def _return_change(self, amount: float) -> None:
+        """
+        Calculates and places change in the coin return.
+        Uses a greedy algorithm to minimize number of coins.
+        """
+        # Convert to cents to avoid floating point issues
+        cents = int(round(amount * 100))
+        
+        for coin in [Coin.QUARTER, Coin.DIME, Coin.NICKEL, Coin.PENNY]:
+            coin_cents = int(round(coin.value * 100))
+            while cents >= coin_cents:
+                self._coin_return.append(coin)
+                cents -= coin_cents
