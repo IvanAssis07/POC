@@ -20,12 +20,43 @@ class VendingMachine:
         try:
             product = Product[product_name.upper()]
             if self.balance >= product.value:
-                self.balance -= product.value
+                change_amount = self.balance - product.value
+                self.balance = 0.0
                 self._display_message = "THANK YOU"
+                
+                # Return change if any
+                if change_amount > 0:
+                    self._make_change(change_amount)
             else:
                 self._display_message = f"PRICE ${product.value:.2f}"
         except KeyError:
             pass
+
+    def _make_change(self, amount: float):
+        """Return change using greedy algorithm (fewest coins)."""
+        # Convert to cents to avoid floating point issues
+        cents = round(amount * 100)
+        
+        # Coins in descending order (greedy algorithm)
+        # Only valid coins: QUARTER, DIME, NICKEL
+        coins = [
+            (Coin.QUARTER, 25),
+            (Coin.DIME, 10),
+            (Coin.NICKEL, 5)
+        ]
+        
+        for coin_enum, coin_cents in coins:
+            while cents >= coin_cents:
+                self.coin_return.append(coin_enum.name.lower())
+                cents -= coin_cents
+
+    def return_coins(self):
+        """Return all inserted coins to the customer."""
+        if self.balance > 0:
+            # Add balance amount to coin_return
+            self.coin_return.append(self.balance)
+            self.balance = 0.0
+
 
     @property
     def display(self) -> str:
