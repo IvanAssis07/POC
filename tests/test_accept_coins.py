@@ -20,3 +20,12 @@ def test_reject_penny():
     vm.insert_coin("penny")
     assert vm.balance == 0.0
     assert vm.coin_return == ["penny"]
+
+def test_display_insert_coin():
+    vm = VendingMachine()
+    assert vm.display == "INSERT COIN"
+
+def test_display_balance():
+    vm = VendingMachine()
+    vm.insert_coin("nickel")
+    assert vm.display == "$0.05"

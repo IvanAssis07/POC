@@ -12,3 +12,9 @@ class VendingMachine:
             self.balance += coin.value
         except KeyError:
             self.coin_return.append(coin_name)
+
+    @property
+    def display(self) -> str:
+        if self.balance == 0:
+            return "INSERT COIN"
+        return f"${self.balance:.2f}"
