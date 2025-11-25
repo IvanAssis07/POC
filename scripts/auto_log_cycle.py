@@ -170,14 +170,16 @@ class TDDCycleLogger:
         
         # M4/M5: Coverage
         print("  → Executando coverage...")
+        # M4/M5: Coverage
+        print("  → Executando coverage...")
         subprocess.run([
-            "pytest",
+            "python3", "-m", "pytest",
             "--cov=src",
             "--cov-branch",
             "--cov-report=json",
             "--cov-report=term-missing",
             "-q"
-        ])
+        ], cwd=self.base_dir)
         
         coverage_file = self.base_dir / "coverage.json"
         if coverage_file.exists():
@@ -238,10 +240,20 @@ class TDDCycleLogger:
         with open(self.state_file, 'w') as f:
             json.dump(state, f, indent=2)
     
-    def _run_pytest(self, test_name: str) -> dict:
-        """Executa pytest e retorna resultado"""
+    def _run_pytest(self, test_name: str = None) -> dict:
+        """
+        Executa pytest e retorna resultados.
+        
+        Returns:
+            dict com 'passed', 'failed', 'errors', 'exit_code'
+        """
+        cmd = ["python3", "-m", "pytest", "tests/", "-v", "--tb=short"]
+        if test_name:
+            cmd.append(f"-k {test_name}")
+        
         result = subprocess.run(
-            ["pytest", f"tests/", "-k", test_name, "-v", "--tb=short"],
+            cmd,
+            cwd=self.base_dir,
             capture_output=True,
             text=True
         )
@@ -256,7 +268,8 @@ class TDDCycleLogger:
     def _run_all_tests(self) -> dict:
         """Executa todos os testes"""
         result = subprocess.run(
-            ["pytest", "tests/", "-v"],
+            ["python3", "-m", "pytest", "tests/", "-v"],
+            cwd=self.base_dir,
             capture_output=True,
             text=True
         )

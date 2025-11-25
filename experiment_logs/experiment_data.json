@@ -1,0 +1,30 @@
+[
+  {
+    "timestamp": "2025-11-25T14:16:04.256280",
+    "phase": "conventional",
+    "feature_id": "10",
+    "feature_name": "All Features (Final)",
+    "metrics": {
+      "loc_source": 342,
+      "loc_tests": 497,
+      "cyclomatic_complexity": 0.0,
+      "coverage_percent": 95.3307392996109,
+      "steps_to_complete": 150,
+      "bugs_found": 3
+    }
+  },
+  {
+    "timestamp": "2025-11-25T14:16:27.957197",
+    "phase": "conventional",
+    "feature_id": "10",
+    "feature_name": "All Features (Final)",
+    "metrics": {
+      "loc_source": 342,
+      "loc_tests": 497,
+      "cyclomatic_complexity": 3.45,
+      "coverage_percent": 95.3307392996109,
+      "steps_to_complete": 150,
+      "bugs_found": 3
+    }
+  }
+]
