@@ -258,3 +258,24 @@ class TestVendingMachineAcceptCoins:
         assert vm.bank[Coin.QUARTER] == 2
         assert vm.bank[Coin.NICKEL] == 2
         assert vm.coin_return == [Coin.NICKEL]
+
+    def test_restock_increments_inventory(self):
+        """Test restocking a product increments its inventory."""
+        inventory = {Product.COLA: 0, Product.CHIPS: 0, Product.CANDY: 0}
+        vm = VendingMachine(inventory=inventory)
+        
+        vm.restock_product(Product.COLA)
+        
+        assert vm.inventory[Product.COLA] == 5
+        assert vm.display == "RESTOCKED COLA"
+
+    def test_restock_preserves_balance(self):
+        """Test restocking does not affect inserted money."""
+        vm = VendingMachine()
+        vm.insert_coin(Coin.QUARTER)
+        
+        vm.restock_product(Product.CHIPS)
+        
+        assert vm.current_amount == 0.25
+        assert vm.display == "RESTOCKED CHIPS"
+        assert vm.display == "$0.25" # Should return to balance display
