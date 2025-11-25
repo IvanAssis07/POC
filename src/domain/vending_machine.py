@@ -24,6 +24,8 @@ class VendingMachine:
             self._bank = {c: 10 for c in Coin}
         else:
             self._bank = bank
+            
+        self._revenue = 0.0
 
     @property
     def current_amount(self) -> float:
@@ -49,6 +51,11 @@ class VendingMachine:
     def bank(self) -> Dict[Coin, int]:
         """Returns the current coins in the machine bank."""
         return self._bank
+        
+    @property
+    def revenue(self) -> float:
+        """Returns the accumulated revenue."""
+        return self._revenue
 
     @property
     def display(self) -> str:
@@ -91,12 +98,9 @@ class VendingMachine:
 
         amount = self.current_amount
         if amount >= product.value:
-            # Check if we can make change before proceeding?
-            # For this kata, we assume we try. If we fail, what happens?
-            # Ideally we should check, but let's stick to the basic flow first.
-            
             self._dispensed_product = product
             self._inventory[product] -= 1
+            self._revenue += product.value # Track revenue
             
             # Move inserted coins to bank
             for coin in self._inserted_coins:
@@ -142,3 +146,15 @@ class VendingMachine:
         """
         self._inventory[product] += 5
         self._display_message = f"RESTOCKED {product.name}"
+
+    def collect_revenue(self) -> float:
+        """
+        Collects the accumulated revenue.
+        Resets revenue counter to 0.
+        Updates display with collected amount.
+        Returns the collected amount.
+        """
+        collected = self._revenue
+        self._revenue = 0.0
+        self._display_message = f"COLLECTED ${collected:.2f}"
+        return collected
