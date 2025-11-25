@@ -157,3 +157,46 @@ class TestVendingMachineAcceptCoins:
         assert len(vending_machine.coin_return) == 2
         assert Coin.PENNY in vending_machine.coin_return
         assert Coin.QUARTER in vending_machine.coin_return
+
+    def test_sold_out_display(self):
+        """Test selecting a sold out product."""
+        inventory = {Product.COLA: 0, Product.CHIPS: 5, Product.CANDY: 5}
+        vm = VendingMachine(inventory=inventory)
+        
+        vm.select_product(Product.COLA)
+        
+        assert vm.display == "SOLD OUT"
+        assert vm.display == "INSERT COIN"
+
+    def test_sold_out_preserves_amount(self):
+        """Test selecting a sold out product with money inserted."""
+        inventory = {Product.COLA: 0, Product.CHIPS: 5, Product.CANDY: 5}
+        vm = VendingMachine(inventory=inventory)
+        
+        vm.insert_coin(Coin.QUARTER) # 0.25
+        
+        vm.select_product(Product.COLA)
+        
+        assert vm.display == "SOLD OUT"
+        assert vm.display == "$0.25"
+        assert vm.current_amount == 0.25
+
+    def test_purchase_decrements_inventory(self):
+        """Test that a successful purchase reduces inventory."""
+        vm = VendingMachine() # Default inventory is 5
+        vm.insert_coin(Coin.QUARTER)
+        vm.insert_coin(Coin.QUARTER)
+        
+        vm.select_product(Product.CHIPS) # 0.50
+        
+        assert vm.dispensed_product == Product.CHIPS
+        assert vm.inventory[Product.CHIPS] == 4
+
+    def test_inventory_initialization(self):
+        """Test custom inventory initialization."""
+        inventory = {Product.COLA: 10, Product.CHIPS: 0, Product.CANDY: 1}
+        vm = VendingMachine(inventory=inventory)
+        
+        assert vm.inventory[Product.COLA] == 10
+        assert vm.inventory[Product.CHIPS] == 0
+        assert vm.inventory[Product.CANDY] == 1
