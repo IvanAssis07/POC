@@ -3,3 +3,5 @@ END: 2025-11-25T14:30:44.438794 # accept-coins
 END: 2025-11-25T14:31:10.364270 # accept-coins
 START: 2025-11-25T14:31:44.440997 # select-product
 END: 2025-11-25T14:33:35.684696 # accept-coins
+START: 2025-11-25T14:34:05.470326 # select-product
+END: 2025-11-25T14:39:17.380258 # select-product
