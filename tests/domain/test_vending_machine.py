@@ -92,3 +92,36 @@ class TestVendingMachineAcceptCoins:
         assert vending_machine.dispensed_product is None
         assert vending_machine.display == "PRICE $0.65"
         assert vending_machine.display == "INSERT COIN"
+
+    def test_buy_product_with_change(self, vending_machine):
+        """Test buying product with change returned."""
+        # Candy costs 0.65. Insert 0.75 (3 quarters)
+        vending_machine.insert_coin(Coin.QUARTER)
+        vending_machine.insert_coin(Coin.QUARTER)
+        vending_machine.insert_coin(Coin.QUARTER)
+        
+        vending_machine.select_product(Product.CANDY)
+        
+        assert vending_machine.dispensed_product == Product.CANDY
+        assert vending_machine.current_amount == 0.0
+        assert vending_machine.display == "THANK YOU"
+        # Change should be 0.10 (Dime)
+        assert vending_machine.coin_return == [Coin.DIME]
+
+    def test_buy_product_with_complex_change(self, vending_machine):
+        """Test buying product with complex change returned."""
+        # Chips costs 0.50. Insert 0.65 (2 quarters, 1 dime, 1 nickel)
+        vending_machine.insert_coin(Coin.QUARTER)
+        vending_machine.insert_coin(Coin.QUARTER)
+        vending_machine.insert_coin(Coin.DIME)
+        vending_machine.insert_coin(Coin.NICKEL)
+        
+        vending_machine.select_product(Product.CHIPS)
+        
+        assert vending_machine.dispensed_product == Product.CHIPS
+        assert vending_machine.current_amount == 0.0
+        # Change should be 0.15 (Dime + Nickel)
+        # Note: Order depends on greedy implementation, usually largest first
+        assert len(vending_machine.coin_return) == 2
+        assert Coin.DIME in vending_machine.coin_return
+        assert Coin.NICKEL in vending_machine.coin_return
