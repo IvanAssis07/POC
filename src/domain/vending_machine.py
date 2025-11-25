@@ -1,53 +1,43 @@
-"""
-Vending Machine - Conventional Implementation
-Domain models for vending machine functionality
-"""
-
 from typing import List
-from dataclasses import dataclass, field
+from .coin import Coin
 
-
-@dataclass
 class VendingMachine:
-    """Main vending machine class handling coin insertion and display."""
+    """
+    Vending Machine that accepts coins and manages product selection.
+    """
 
-    balance: float = 0.0
-    display: str = "INSERT COIN"
-    coin_return: List[str] = field(default_factory=list)
+    def __init__(self):
+        self._current_amount = 0.0
+        self._coin_return: List[Coin] = []
 
-    # Valid coins and their values
-    VALID_COINS = {
-        "nickel": 0.05,
-        "dime": 0.10,
-        "quarter": 0.25
-    }
+    @property
+    def current_amount(self) -> float:
+        """Returns the current amount of money inserted."""
+        return self._current_amount
 
-    def insert_coin(self, coin_type: str) -> None:
-        """Insert a coin into the vending machine."""
-        coin_type = coin_type.lower().strip()
+    @property
+    def coin_return(self) -> List[Coin]:
+        """Returns the list of rejected coins in the return bin."""
+        return self._coin_return
 
-        if coin_type in self.VALID_COINS:
-            # Valid coin - add to balance
-            coin_value = self.VALID_COINS[coin_type]
-            self.balance += coin_value
+    @property
+    def display(self) -> str:
+        """
+        Returns the current message on the display.
+        If no coins are inserted, displays 'INSERT COIN'.
+        Otherwise, displays the current amount formatted as currency.
+        """
+        if self._current_amount == 0:
+            return "INSERT COIN"
+        return f"${self._current_amount:.2f}"
 
-            # Update display
-            self.display = f"${self.balance:.2f}"
+    def insert_coin(self, coin: Coin) -> None:
+        """
+        Accepts a coin.
+        Valid coins (Nickel, Dime, Quarter) increase the current amount.
+        Invalid coins (Penny) are sent to the coin return.
+        """
+        if coin == Coin.PENNY:
+            self._coin_return.append(coin)
         else:
-            # Invalid coin - reject it
-            self.coin_return.append(coin_type)
-            # Display remains unchanged
-
-    def get_display(self) -> str:
-        """Get current display message."""
-        return self.display
-
-    def get_coin_return(self) -> List[str]:
-        """Get coins in the coin return."""
-        return self.coin_return.copy()
-
-    def clear_coin_return(self) -> List[str]:
-        """Clear and return coins from coin return."""
-        coins = self.coin_return.copy()
-        self.coin_return.clear()
-        return coins
+            self._current_amount += coin.value
