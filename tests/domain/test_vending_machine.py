@@ -279,3 +279,36 @@ class TestVendingMachineAcceptCoins:
         assert vm.current_amount == 0.25
         assert vm.display == "RESTOCKED CHIPS"
         assert vm.display == "$0.25" # Should return to balance display
+
+    def test_collect_revenue_empty(self):
+        """Test collecting revenue when no sales occurred."""
+        vm = VendingMachine()
+        
+        amount = vm.collect_revenue()
+        
+        assert amount == 0.0
+        assert vm.display == "COLLECTED $0.00"
+
+    def test_collect_revenue_accumulates(self):
+        """Test that sales accumulate revenue."""
+        vm = VendingMachine()
+        
+        # Buy Cola (1.00)
+        vm.insert_coin(Coin.QUARTER)
+        vm.insert_coin(Coin.QUARTER)
+        vm.insert_coin(Coin.QUARTER)
+        vm.insert_coin(Coin.QUARTER)
+        vm.select_product(Product.COLA)
+        
+        # Buy Chips (0.50)
+        vm.insert_coin(Coin.QUARTER)
+        vm.insert_coin(Coin.QUARTER)
+        vm.select_product(Product.CHIPS)
+        
+        assert vm.revenue == 1.50
+        
+        collected = vm.collect_revenue()
+        
+        assert collected == 1.50
+        assert vm.revenue == 0.0
+        assert vm.display == "COLLECTED $1.50"
